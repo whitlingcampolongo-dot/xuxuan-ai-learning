@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mac mini Claude Code 配置指南 · 訏轩第一阶段 AI 学习记录</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --primary: #4f6ef7;
+    --primary-light: #eef1fe;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --muted: #64748b;
+    --text: #1e293b;
+    --code-bg: #1e293b;
+    --code-text: #e2e8f0;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-md: 0 4px 24px rgba(0,0,0,0.10);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+  }
+  nav ul {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    list-style: none; max-width: 960px; margin: 0 auto;
+    padding: 10px 0;
+  }
+  nav ul li a {
+    display: block; padding: 4px 10px;
+    border-radius: 6px; font-size: 13px; color: var(--muted);
+    transition: background .15s, color .15s;
+  }
+  nav ul li a:hover { background: var(--primary-light); color: var(--primary); text-decoration: none; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 960px; margin: 0 auto; padding: 0 20px 60px; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #4f6ef7 0%, #7c3aed 100%);
+    color: #fff; padding: 64px 24px 56px;
+    text-align: center;
+  }
+  .hero h1 { font-size: clamp(22px, 5vw, 38px); font-weight: 700; letter-spacing: -0.5px; }
+  .hero .subtitle { font-size: clamp(14px, 2.5vw, 18px); opacity: .85; margin-top: 10px; }
+  .hero .desc { max-width: 600px; margin: 18px auto 0; font-size: 14px; opacity: .75; line-height: 1.8; }
+  .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
+  .tag {
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
+    color: #fff; border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 500;
+  }
+
+  /* ── SECTION ── */
+  section { margin-top: 48px; }
+  .section-title {
+    font-size: 20px; font-weight: 700; color: var(--text);
+    padding-bottom: 10px; border-bottom: 2px solid var(--primary-light);
+    margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title .icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--primary); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 24px; margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; color: var(--primary); }
+  .card p, .card li { font-size: 14px; color: var(--muted); line-height: 1.75; }
+  .card ul { padding-left: 18px; }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 14px;
+  }
+  .checklist li .check {
+    width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; margin-top: 1px;
+  }
+  .check-done { background: #dcfce7; color: var(--success); }
+  .check-pending { background: #fef9c3; color: var(--warning); }
+  .check-template { background: #fee2e2; color: var(--danger); }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 13.5px; }
+  thead tr { background: var(--primary); color: #fff; }
+  thead th { padding: 12px 16px; text-align: left; font-weight: 600; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .12s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--primary-light); }
+  td { padding: 11px 16px; vertical-align: top; }
+  .cmd { font-family: "SF Mono", "Fira Code", monospace; font-size: 13px;
+    background: var(--primary-light); color: var(--primary);
+    padding: 2px 8px; border-radius: 5px; white-space: nowrap; font-weight: 600; }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 12px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .badge-green { background: #dcfce7; color: #15803d; }
+  .badge-yellow { background: #fef9c3; color: #92400e; }
+  .badge-red { background: #fee2e2; color: #b91c1c; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--code-bg); color: var(--code-text);
+    border-radius: 10px; padding: 18px 20px; margin: 14px 0;
+    font-family: "SF Mono", "Fira Code", monospace; font-size: 13.5px;
+    line-height: 1.8; overflow-x: auto;
+  }
+  .code-block .comment { color: #64748b; }
+  .code-block .cmd-highlight { color: #86efac; font-weight: 600; }
+  .code-label {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px;
+  }
+
+  /* ── STEPS ── */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 16px 0;
+  }
+  .step:not(:last-child) { border-bottom: 1px dashed var(--border); }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .step-body h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .step-body p { font-size: 13.5px; color: var(--muted); }
+
+  /* ── FLOW ── */
+  .flow { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+  .flow-item {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .flow-box {
+    background: var(--surface); border: 2px solid var(--primary);
+    border-radius: 8px; padding: 10px 20px;
+    font-size: 14px; font-weight: 600; color: var(--primary);
+    min-width: 200px; text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .flow-arrow {
+    width: 2px; height: 28px; background: var(--primary);
+    margin-left: 99px; opacity: .4;
+  }
+  .flow-note { font-size: 12px; color: var(--muted); margin-left: 8px; }
+
+  /* ── ALERT ── */
+  .alert {
+    border-radius: var(--radius); padding: 18px 20px;
+    border-left: 4px solid var(--danger);
+    background: #fff5f5; margin-bottom: 12px;
+  }
+  .alert-title { font-weight: 700; color: var(--danger); margin-bottom: 10px; font-size: 14px; }
+  .alert ul { padding-left: 18px; }
+  .alert li { font-size: 13.5px; color: #7f1d1d; margin-bottom: 6px; line-height: 1.7; }
+  .alert code { background: #fee2e2; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+
+  /* ── PROBLEM CARDS ── */
+  .problem-card {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    margin-bottom: 20px; overflow: hidden;
+  }
+  .problem-header {
+    background: #1e293b; color: #f8fafc;
+    padding: 14px 20px; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .problem-header .num {
+    background: var(--primary); color: #fff;
+    border-radius: 6px; padding: 2px 8px; font-size: 12px;
+  }
+  .problem-body { padding: 20px; }
+  .problem-body h4 { font-size: 13px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 8px; }
+  .problem-body h4:first-child { margin-top: 0; }
+  .problem-body ul { padding-left: 18px; }
+  .problem-body li { font-size: 13.5px; margin-bottom: 5px; line-height: 1.7; }
+  .problem-body code {
+    font-family: "SF Mono", "Fira Code", monospace;
+    background: var(--primary-light); color: var(--primary);
+    padding: 1px 6px; border-radius: 4px; font-size: 12px;
+  }
+
+  /* ── GROWTH ── */
+  .growth-box {
+    background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%);
+    border: 1px solid #c7d2fe; border-radius: var(--radius);
+    padding: 28px; line-height: 1.9; font-size: 14.5px; color: #3730a3;
+  }
+
+  /* ── NEXT STEPS ── */
+  .next-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .next-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+    box-shadow: var(--shadow); transition: box-shadow .15s, transform .15s;
+  }
+  .next-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .next-card .next-icon { font-size: 22px; margin-bottom: 8px; }
+  .next-card h4 { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.5; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 32px 20px;
+    font-size: 13px; color: var(--muted);
+    border-top: 1px solid var(--border); margin-top: 60px;
+  }
+  footer strong { color: var(--primary); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .card-grid { grid-template-columns: 1fr; }
+    .next-grid { grid-template-columns: 1fr 1fr; }
+    nav ul { gap: 2px; }
+    nav ul li a { font-size: 11px; padding: 3px 7px; }
+    .flow-box { min-width: 160px; font-size: 13px; }
+    .flow-arrow { margin-left: 79px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <ul>
+    <li><a href="#goal">配置目标</a></li>
+    <li><a href="#done">已完成</a></li>
+    <li><a href="#commands">常用命令</a></li>
+    <li><a href="#usage">指定文件夹使用</a></li>
+    <li><a href="#problems">问题排查</a></li>
+    <li><a href="#flow">推荐流程</a></li>
+    <li><a href="#security">安全注意</a></li>
+    <li><a href="#growth">个人成长</a></li>
+    <li><a href="#next">下一步计划</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Mac mini Claude Code 配置指南</h1>
+  <div class="subtitle">訏轩第一阶段 AI 学习记录</div>
+  <div class="desc">从安装 Claude Code、配置 N1N，到解决 Auth conflict 冲突，这是一份面向真实项目学习的 AI 工具配置复盘。</div>
+  <div class="tags">
+    <span class="tag">Claude Code</span>
+    <span class="tag">N1N</span>
+    <span class="tag">Mac mini</span>
+    <span class="tag">AI 学习力</span>
+    <span class="tag">项目复盘</span>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- 1. 配置目标 -->
+<section id="goal">
+  <div class="section-title"><span class="icon">1</span>配置目标</div>
+  <div class="card-grid">
+    <div class="card">
+      <h3>项目资料整理</h3>
+      <p>把学习过程中的内容整理成结构化文档，方便复习和汇报。</p>
+    </div>
+    <div class="card">
+      <h3>Agent / Workflow 测试</h3>
+      <p>在真实项目文件夹里测试 AI 工作流，而不只是在聊天窗口里试验。</p>
+    </div>
+    <div class="card">
+      <h3>代码辅助修改</h3>
+      <p>让 Claude Code 帮我读懂代码、提出修改建议，降低上手门槛。</p>
+    </div>
+    <div class="card">
+      <h3>文档沉淀</h3>
+      <p>把每次学习过程写成 Markdown / HTML 文档，形成可复习的资料库。</p>
+    </div>
+    <div class="card">
+      <h3>阶段性汇报</h3>
+      <p>整理成可以向姜老师汇报的学习记录，追踪自己的成长轨迹。</p>
+    </div>
+    <div class="card">
+      <h3>AI 学习力资料库</h3>
+      <p>这是訏轩个人 AI 学习力资料库的第一步，后续持续积累。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 已完成内容 -->
+<section id="done">
+  <div class="section-title"><span class="icon">2</span>已完成内容</div>
+  <ul class="checklist">
+    <li><span class="check check-done">✓</span>已在 Mac mini 上安装并启动 Claude Code</li>
+    <li><span class="check check-done">✓</span>已建立 Claude Code 多模型切换工具（~/.claude-models/）</li>
+    <li><span class="check check-done">✓</span>已配置 N1N API Key，当前可正常使用</li>
+    <li><span class="check check-done">✓</span>已配置 ccn1n、ccrun、ccnow 等快捷命令</li>
+    <li><span class="check check-done">✓</span>已解决 Auth conflict 冲突问题</li>
+    <li><span class="check check-pending">⏳</span>DeepSeek 配置文件已保留，暂未启用（Key 暂时没有）</li>
+    <li><span class="check check-template">~</span>Kimi 配置保留，暂时只是模板，接入未验证</li>
+  </ul>
+</section>
+
+<!-- 3. 常用命令 -->
+<section id="commands">
+  <div class="section-title"><span class="icon">3</span>常用命令说明</div>
+  <div class="card" style="margin-bottom:16px;">
+
+<!-- 4. 指定文件夹使用 -->
+
+<!-- 4. 指定文件夹使用 -->
+<section id="usage">
+  <div class="section-title"><span class="icon">4</span>在指定项目文件夹中使用 Claude Code</div>
+  <div class="card">
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>打开 Finder 访达</h4><p>找到你要工作的项目文件夹。</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>右键点击文件夹</h4><p>在文件夹图标上右键，弹出菜单。</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>选择"在终端中打开"</h4><p>选择"服务" → "在终端中打开"，或直接点击"在终端中打开"。</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>确认当前目录</h4><p>终端打开后，输入 <code style="background:var(--primary-light);color:var(--primary);padding:1px 6px;border-radius:4px;font-size:12px;">pwd</code> 确认当前目录就是目标文件夹。</p></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><h4>加载 N1N 环境变量</h4><p>输入 <code style="background:var(--primary-light);color:var(--primary);padding:1px 6px;border-radius:4px;font-size:12px;">ccn1n</code> 并回车。</p></div></div>
+      <div class="step"><div class="step-num">6</div><div class="step-body"><h4>启动 Claude Code</h4><p>输入 <code style="background:var(--primary-light);color:var(--primary);padding:1px 6px;border-radius:4px;font-size:12px;">ccrun</code> 并回车。</p></div></div>
+      <div class="step"><div class="step-num">7</div><div class="step-body"><h4>先只读不改</h4><p>进入 Claude Code 后，先发送下方提示词，让它分析目录结构再决定下一步。</p></div></div>
+    </div>
+    <div class="code-label" style="margin-top:16px;">启动命令</div>
+    <div class="code-block"><span class="cmd-highlight">ccn1n</span><br><span class="cmd-highlight">ccrun</span></div>
+    <div class="code-label">进入后推荐的第一句话</div>
+    <div class="code-block" style="font-size:13px;">请先只读不改，读取当前目录结构，说明这个项目文件夹里有哪些文件，每个文件大概是什么作用，下一步建议做什么。</div>
+    <div class="alert" style="margin-top:16px;border-left-color:var(--primary);background:#eef1fe;">
+      <div class="alert-title" style="color:var(--primary);">重要说明</div>
+      <ul style="color:#3730a3;">
+        <li>Claude Code 在哪个文件夹里启动，就主要围绕哪个文件夹读取、创建和修改文件。</li>
+        <li>聊天内容不会自动保存成文件，必须明确要求它"保存为某个 Markdown 或 HTML 文件"。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 问题排查 -->
+<section id="problems">
+  <div class="section-title"><span class="icon">5</span>问题排查</div>
+  <div class="problem-card">
+    <div class="problem-header"><span class="num">问题 1</span>ccnow command not found</div>
+    <div class="problem-body">
+      <h4>原因</h4>
+      <ul>
+        <li>多模型切换工具还没有安装</li>
+        <li><code>~/.claude-models</code> 文件夹不存在，快捷命令脚本没有加载</li>
+      </ul>
+      <h4>解决过程</h4>
+      <ul>
+        <li>通过脚本创建 <code>~/.claude-models</code> 目录</li>
+        <li>在该目录下创建 <code>n1n.env</code>、<code>deepseek-v4.env</code>、<code>shortcuts.zsh</code> 等文件</li>
+        <li>修改 <code>~/.zshrc</code>，在末尾加入加载快捷命令的语句</li>
+        <li>执行 <code>source ~/.zshrc</code> 使配置生效</li>
+      </ul>
+    </div>
+  </div>
+  <div class="problem-card">
+    <div class="problem-header"><span class="num">问题 2</span>N1N API Key 配置后仍然报 Auth conflict</div>
+    <div class="problem-body">
+      <h4>原因</h4>
+      <ul>
+        <li>Claude Code 同时检测到 <code>ANTHROPIC_AUTH_TOKEN</code> 和 <code>ANTHROPIC_API_KEY</code> 两个环境变量</li>
+        <li>两个变量同时存在时，Claude Code 报冲突错误，无法启动</li>
+        <li><code>ANTHROPIC_API_KEY</code> 可能来自历史凭据或 <code>~/.claude/settings.json</code></li>
+      </ul>
+      <h4>解决过程</h4>
+      <ul>
+        <li>执行 <code>claude /logout</code>，清除登录状态</li>
+        <li>检查 <code>~/.claude/settings.json</code>，找到其中残留的 <code>ANTHROPIC_API_KEY</code></li>
+        <li>删除该残留字段</li>
+        <li>将 <code>ccrun</code> 改为 <code>env -u ANTHROPIC_API_KEY claude</code>，启动时主动屏蔽冲突变量</li>
+        <li>通过 <code>ccn1n + ccrun</code> 成功启动 Claude Code</li>
+      </ul>
+    </div>
+  </div>
+  <div class="problem-card">
+    <div class="problem-header"><span class="num">问题 3</span>DeepSeek API Key 暂时没有</div>
+    <div class="problem-body">
+      <h4>原因</h4>
+      <ul><li>当前还没有 DeepSeek Key，低成本模型暂时无法使用</li></ul>
+      <h4>解决方案</h4>
+      <ul>
+        <li>暂时统一使用 N1N 作为主力模型</li>
+        <li>DeepSeek 配置文件（<code>deepseek-v4.env</code>）已保留，后续拿到 Key 后直接填入即可</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 推荐流程 -->
+<section id="flow">
+  <div class="section-title"><span class="icon">6</span>推荐使用流程</div>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-item"><div class="flow-box">打开项目文件夹</div><span class="flow-note">Finder 访达定位</span></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-item"><div class="flow-box">在终端中打开</div><span class="flow-note">右键 → 服务 → 在终端中打开</span></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-item"><div class="flow-box">ccn1n</div><span class="flow-note">加载 N1N 环境变量</span></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-item"><div class="flow-box">ccrun</div><span class="flow-note">启动 Claude Code</span></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-item"><div class="flow-box">先只读不改</div><span class="flow-note">发送分析目录的提示词</span></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-item"><div class="flow-box">分析目录结构</div><span class="flow-note">确认文件列表和作用</span></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-item"><div class="flow-box">生成文档或执行任务</div><span class="flow-note">明确要求保存为 .md 或 .html</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. 安全注意事项 -->
+<section id="security">
+  <div class="section-title"><span class="icon">7</span>安全注意事项</div>
+  <div class="alert">
+    <div class="alert-title">以下事项请务必注意</div>
+    <ul>
+      <li>不要把 API Key 发给别人，包括截图、复制粘贴、口头告知</li>
+      <li>不要在聊天窗口、微信群、文档里暴露完整 Key（只写 <code>sk-****</code>）</li>
+      <li>不要执行 <code>echo $ANTHROPIC_AUTH_TOKEN</code>，这会把 Key 打印到终端，可能被截图或记录</li>
+      <li>不要在 <code>/Users/jiangdahai</code> 根目录直接让 Claude Code 随便操作，范围太大，风险高</li>
+      <li>进入具体项目文件夹后再启动 Claude Code，让它的工作范围限定在项目内</li>
+      <li>让 Claude Code 修改文件前，最好先要求它"只读不改"并列出计划，确认无误后再执行</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8. 个人成长 -->
+<section id="growth">
+  <div class="section-title"><span class="icon">8</span>个人成长总结</div>
+  <div class="growth-box">
+    这次我不是简单安装一个工具，而是完整经历了一次 AI 工具配置、报错、排查、修复和文档沉淀的过程。我学会了看终端、理解环境变量、定位冲突，也开始理解 AI 不是聊天工具，而是项目协作工具。
+    <br><br>
+    我学会了看终端——不再只是复制粘贴命令，开始能读懂报错信息。我理解了环境变量——知道 ANTHROPIC_AUTH_TOKEN 和 ANTHROPIC_API_KEY 是什么，为什么会冲突。我建立了自己的工具链——ccn1n + ccrun 是我自己配置出来的，不是别人给的现成方案。
+    <br><br>
+    后续我可以用这套方法整理资料、测试 Agent、写说明文档、做项目复盘，并逐步形成自己的 AI 学习力资料库。
+  </div>
+</section>
+
+<!-- 9. 下一步计划 -->
+<section id="next">
+  <div class="section-title"><span class="icon">9</span>下一步计划</div>
+  <div class="next-grid">
+    <div class="next-card"><div class="next-icon">📝</div><h4>整理 Claude Code 常用提示词</h4></div>
+    <div class="next-card"><div class="next-icon">🖥️</div><h4>整理 Cursor 使用方法，与 Claude Code 对比</h4></div>
+    <div class="next-card"><div class="next-icon">🤖</div><h4>整理 Dify Agent 与 Workflow 学习笔记</h4></div>
+    <div class="next-card"><div class="next-icon">📊</div><h4>整理跟姜老师做项目的阶段性复盘</h4></div>
+    <div class="next-card"><div class="next-icon">🎓</div><h4>把这些内容逐步转化成可以给别人讲的课程素材</h4></div>
+  </div>
+</section>
+
+</div><!-- /container -->
+
+<footer>
+  <strong>这是訏轩 AI 学习力资料库的第一份网页化学习记录。</strong><br>
+  <span style="margin-top:6px;display:inline-block;">作者：訏轩 &nbsp;·&nbsp; 学习阶段：第一阶段 — Claude Code 配置与入门 &nbsp;·&nbsp; 2026-05-17</span>
+</footer>
+
+</body>
+</html>
